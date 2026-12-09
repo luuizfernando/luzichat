@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  height: 100%;
+  background: #18191c;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--lz-green);
+  fill: #10301f;
+}
+
+.divider {
+  width: 28px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--lz-border);
+}
+
+.server {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lz-panel-raised);
+  color: var(--lz-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-radius 120ms ease;
+
+  &:hover,
+  &--active {
+    border-radius: 14px;
+  }
+
+  &--active::before {
+    position: absolute;
+    top: 8px;
+    left: -14px;
+    width: 4px;
+    height: 28px;
+    border-radius: 0 4px 4px 0;
+    background: var(--lz-text);
+    content: '';
+  }
+
+  &--add {
+    color: var(--lz-green);
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--lz-green);
+    outline-offset: 2px;
+  }
+}

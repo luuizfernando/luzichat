@@ -1,0 +1,47 @@
+<app-auth-card>
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <p class="auth-form__intro">Informe o e-mail autorizado para gerar sua senha temporária.</p>
+
+    @if (error(); as message) {
+      <p class="auth-form__error" role="alert">{{ message }}</p>
+    }
+
+    <mat-form-field appearance="outline" floatLabel="always">
+      <mat-label>E-mail</mat-label>
+      <input
+        matInput
+        type="email"
+        formControlName="email"
+        placeholder="voce@email.com"
+        autocomplete="email"
+      />
+      @if (form.controls.email.hasError('required')) {
+        <mat-error>Informe seu e-mail</mat-error>
+      } @else if (form.controls.email.hasError('email')) {
+        <mat-error>E-mail inválido</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="auth-form__links">
+      <a class="auth-form__link" routerLink="/login">Voltar ao login</a>
+    </div>
+
+    <button
+      matButton="filled"
+      class="auth-form__submit"
+      type="submit"
+      [disabled]="loading()"
+      [attr.aria-busy]="loading()"
+    >
+      @if (loading()) {
+        <mat-progress-spinner
+          class="auth-form__spinner"
+          mode="indeterminate"
+          diameter="18"
+          aria-hidden="true"
+        />
+      }
+      Confirmar e-mail
+    </button>
+  </form>
+</app-auth-card>

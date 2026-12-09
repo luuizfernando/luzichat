@@ -1,0 +1,110 @@
+<header class="group">
+  <div>
+    <h2 class="group__name">{{ workspace().name }}</h2>
+    <p class="group__count">
+      {{ workspace().onlineCount }} de {{ workspace().memberCount }} online
+    </p>
+  </div>
+  <button matIconButton type="button" aria-label="Opções do grupo">
+    <mat-icon>expand_more</mat-icon>
+  </button>
+</header>
+
+<div class="scroll">
+  <section aria-labelledby="voice-title">
+    <div class="section-title">
+      <h3 id="voice-title">Salas de voz</h3>
+      <button matIconButton type="button" aria-label="Criar sala de voz">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+    <ul class="rooms">
+      @for (view of rooms(); track view.room.id) {
+        <li>
+          <mat-card
+            appearance="outlined"
+            class="room"
+            [attr.data-state]="view.room.state"
+            [class.room--current]="view.presenter !== undefined"
+          >
+            @if (view.presenter; as presenter) {
+              <div class="screen" aria-hidden="true">
+                <span class="screen__line" style="--w: 40%"></span>
+                <span class="screen__line screen__line--accent" style="--w: 55%"></span>
+                <span class="screen__line" style="--w: 70%"></span>
+                <span class="screen__line screen__line--green" style="--w: 50%"></span>
+                <span class="screen__tag">Tela de {{ presenter.name }}</span>
+              </div>
+            }
+            <div class="room__head">
+              <span class="room__dot" aria-hidden="true"></span>
+              <span class="room__name">{{ view.room.name }}</span>
+              <span class="room__meta">{{ view.room.durationLabel }}</span>
+            </div>
+            @if (view.participants.length > 0) {
+              <div class="room__people">
+                <span class="stack" aria-hidden="true">
+                  @for (member of view.participants; track member.id) {
+                    <app-avatar [initials]="member.initials" [color]="member.color" size="sm" />
+                  }
+                </span>
+                <span class="room__names">{{ view.names }}</span>
+              </div>
+            }
+          </mat-card>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="text-title">
+    <div class="section-title">
+      <h3 id="text-title">Canais de texto</h3>
+      <button matIconButton type="button" aria-label="Criar canal de texto">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+    <mat-nav-list aria-labelledby="text-title">
+      @for (channel of workspace().textChannels; track channel.id) {
+        <a
+          mat-list-item
+          class="channel"
+          [href]="'#' + channel.id"
+          [activated]="channel.id === selectedChannelId()"
+          (click)="selectChannel($event, channel.id)"
+        >
+          <span class="channel__name"><span aria-hidden="true">#</span> {{ channel.name }}</span>
+          @if (channel.unreadCount > 0) {
+            <span
+              matListItemMeta
+              class="channel__badge"
+              [matBadge]="channel.unreadCount"
+              matBadgeOverlap="false"
+              matBadgePosition="before"
+              [matBadgeDescription]="channel.unreadCount + ' mensagens não lidas'"
+            ></span>
+          }
+        </a>
+      }
+    </mat-nav-list>
+  </section>
+</div>
+
+@if (screenSharingRoom(); as room) {
+  <section class="call" aria-label="Chamada atual">
+    <p class="call__status">
+      <span class="room__dot" aria-hidden="true"></span>
+      Transmitindo sua tela
+    </p>
+    <p class="call__room">{{ room.name }}</p>
+    <div class="call__actions">
+      <button matButton="tonal" type="button"><mat-icon>videocam</mat-icon>Câmera</button>
+      <button matButton="filled" type="button"><mat-icon>screen_share</mat-icon>Tela</button>
+      <button matButton="tonal" type="button" class="call__leave" aria-label="Sair da chamada">
+        <mat-icon>call_end</mat-icon>Sair
+      </button>
+    </div>
+  </section>
+}
+
+<app-user-menu class="user" />

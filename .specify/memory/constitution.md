@@ -1,5 +1,20 @@
 <!--
 Sync Impact Report
+- Version change: 1.1.0 → 1.2.0 (2026-12-09)
+- Princípio modificado: I. Uso Privado e Acesso Restrito — a exceção genérica virou uma lista
+  fechada de endpoints públicos (4 endpoints de autenticação + arquivos estáticos do frontend);
+  novos endpoints públicos passam a exigir emenda; endpoints de diagnóstico só na rede interna.
+- Quality gate 3 alinhado à lista de exceções do Princípio I. Motivo: achado C1 da segunda
+  análise da feature 001-login-home-screen (gate contradizia a exceção).
+- Templates (.specify/templates/*): não modificados
+- TODOs pendentes: nenhum
+
+Histórico anterior
+- Version change: 1.0.0 → 1.1.0 (2026-12-09)
+- Princípio modificado: I. Uso Privado e Acesso Restrito — explicitada a exceção para os
+  endpoints de entrada (login, primeiro acesso, definição de senha, consulta de sessão), sem os
+  quais nenhuma autenticação é possível. Motivo: análise da feature 001-login-home-screen
+  (achado C1) apontou que a regra absoluta tornava a própria autenticação inviável.
 - Version change: (template, sem versão) → 1.0.0
 - Princípios definidos (primeira ratificação):
   - [PRINCIPLE_1_NAME] → I. Uso Privado e Acesso Restrito (NON-NEGOTIABLE)
@@ -26,6 +41,20 @@ seus amigos. Ela NÃO é um produto público.
   mantida pelo proprietário.
 - Todo endpoint HTTP, conexão WebSocket e canal de sinalização (signaling) DEVE exigir
   autenticação; nenhuma rota de dados ou mídia pode ser acessada anonimamente.
+- Exceções: SOMENTE os itens abaixo PODEM ser acessados sem autenticação. Qualquer outro
+  endpoint público exige emenda a esta constituição.
+
+  | Endpoint | Finalidade |
+  |----------|------------|
+  | `GET /api/auth/session` | Informar se há sessão ativa (401 quando não há) e emitir o token CSRF |
+  | `POST /api/auth/first-access` | Primeiro acesso: gerar a senha temporária de um e-mail autorizado |
+  | `POST /api/auth/password` | Definir a senha a partir da senha temporária |
+  | `POST /api/auth/login` | Autenticar com e-mail e senha |
+  | Arquivos estáticos do frontend (`index.html`, JS, CSS, fontes, ícones, `robots.txt`) | Carregar a aplicação, sem nenhum dado |
+
+  Esses endpoints NÃO DEVEM retornar dados de domínio (mensagens, salas, membros, mídia) e só
+  podem devolver o necessário ao próprio fluxo de autenticação. Endpoints de diagnóstico
+  (ex.: health check) NÃO DEVEM ser expostos fora da rede interna da aplicação.
 - A aplicação NÃO DEVE ser divulgada, indexada por buscadores (`robots.txt`/`noindex`) nem
   publicada em marketplaces ou listas públicas.
 - Segredos (credenciais, chaves, tokens, configuração de TURN) NÃO DEVEM ser commitados no
@@ -117,7 +146,8 @@ proprietário, meses depois) consiga rodar, entender e manter o projeto.
 - Uma feature só é considerada pronta quando:
   1. os testes do frontend e do backend afetados passam (Princípio IV);
   2. o(s) README(s) correspondentes foram atualizados (Princípio V);
-  3. nenhum endpoint ou canal novo ficou acessível sem autenticação (Princípio I).
+  3. nenhum endpoint ou canal novo ficou acessível sem autenticação, exceto os listados nas
+     exceções do Princípio I.
 
 ## Governance
 
@@ -131,4 +161,4 @@ proprietário, meses depois) consiga rodar, entender e manter o projeto.
 - Revisões de especificações, planos e código DEVEM verificar conformidade com os princípios
   acima; complexidade adicional DEVE ser justificada por escrito no plano da feature.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 1.2.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-09

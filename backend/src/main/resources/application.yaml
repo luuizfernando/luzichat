@@ -1,3 +1,36 @@
 spring:
   application:
     name: backend
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:db}:${POSTGRES_PORT:5432}/${POSTGRES_DB:luzichat}
+    username: ${POSTGRES_USER:luzichat}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  session:
+    timeout: -1s
+    jdbc:
+      initialize-schema: never
+
+server:
+  request:
+    header:
+      forwarded:
+        strategy: web-server
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+luzichat:
+  authorized-emails: ${LUZICHAT_AUTHORIZED_EMAILS:}
+  cookie-secure: ${LUZICHAT_COOKIE_SECURE:false}

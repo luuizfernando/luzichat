@@ -1,0 +1,32 @@
+@if (user(); as current) {
+  <button
+    type="button"
+    class="who"
+    [matMenuTriggerFor]="menu"
+    aria-label="Menu do usuário"
+  >
+    <app-avatar [initials]="current.initials" color="blue" status="online" size="md" />
+    <span class="names">
+      <span class="name">{{ current.displayName }}</span>
+      <span class="handle">{{ current.handle }}</span>
+    </span>
+  </button>
+  <span class="controls">
+    <button matIconButton type="button" aria-label="Microfone">
+      <mat-icon>mic</mat-icon>
+    </button>
+    <button matIconButton type="button" aria-label="Fone de ouvido">
+      <mat-icon>headphones</mat-icon>
+    </button>
+    <button matIconButton type="button" aria-label="Configurações">
+      <mat-icon>settings</mat-icon>
+    </button>
+  </span>
+
+  <mat-menu #menu="matMenu" yPosition="above">
+    <button mat-menu-item type="button" (click)="logout()" [disabled]="leaving()">
+      <mat-icon>logout</mat-icon>
+      <span>Sair</span>
+    </button>
+  </mat-menu>
+}

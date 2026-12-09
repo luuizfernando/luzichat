@@ -1,0 +1,69 @@
+<app-auth-card>
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="auth-form__error" role="alert">{{ message }}</p>
+    }
+
+    <mat-form-field appearance="outline" floatLabel="always">
+      <mat-label>E-mail</mat-label>
+      <input
+        matInput
+        type="email"
+        formControlName="email"
+        placeholder="voce@email.com"
+        autocomplete="username"
+      />
+      @if (form.controls.email.hasError('required')) {
+        <mat-error>Informe seu e-mail</mat-error>
+      } @else if (form.controls.email.hasError('email')) {
+        <mat-error>E-mail inválido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" floatLabel="always">
+      <mat-label>Senha</mat-label>
+      <input
+        matInput
+        formControlName="password"
+        autocomplete="current-password"
+        [type]="passwordVisible() ? 'text' : 'password'"
+      />
+      <button
+        matIconButton
+        matSuffix
+        type="button"
+        (click)="togglePassword()"
+        [attr.aria-label]="passwordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
+        [attr.aria-pressed]="passwordVisible()"
+      >
+        <mat-icon>{{ passwordVisible() ? 'visibility' : 'visibility_off' }}</mat-icon>
+      </button>
+      <mat-error>Informe sua senha</mat-error>
+    </mat-form-field>
+
+    <div class="auth-form__links">
+      <a class="auth-form__link" routerLink="/primeiro-acesso">Primeiro acesso</a>
+      <button class="auth-form__link" type="button" (click)="forgotPassword()">
+        Esqueceu a senha?
+      </button>
+    </div>
+
+    <button
+      matButton="filled"
+      class="auth-form__submit"
+      type="submit"
+      [disabled]="loading()"
+      [attr.aria-busy]="loading()"
+    >
+      @if (loading()) {
+        <mat-progress-spinner
+          class="auth-form__spinner"
+          mode="indeterminate"
+          diameter="18"
+          aria-hidden="true"
+        />
+      }
+      Entrar
+    </button>
+  </form>
+</app-auth-card>

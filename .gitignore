@@ -1,0 +1,11 @@
+# Segredos locais: e-mails autorizados e senhas ficam apenas aqui (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.idea/

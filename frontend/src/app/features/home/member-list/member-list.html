@@ -1,0 +1,23 @@
+<h2 class="visually-hidden">Membros</h2>
+@for (group of groups(); track group.id) {
+  @if (group.members.length > 0) {
+    <section [attr.aria-labelledby]="'members-' + group.id" [attr.data-group]="group.id">
+      <h3 class="title" [id]="'members-' + group.id">{{ group.title }} {{ group.members.length }}</h3>
+      <ul>
+        @for (member of group.members; track member.id) {
+          <li class="member" [attr.data-status]="member.status">
+            <app-avatar
+              [initials]="member.initials"
+              [color]="member.color"
+              [status]="member.status"
+            />
+            <span class="info">
+              <span class="name">{{ member.name }}</span>
+              <span class="activity">{{ member.activity }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

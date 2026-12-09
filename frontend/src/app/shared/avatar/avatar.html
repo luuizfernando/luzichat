@@ -1,0 +1,4 @@
+<span class="initials">{{ initials() }}</span>
+@if (status(); as current) {
+  <span class="status" [attr.data-status]="current"></span>
+}

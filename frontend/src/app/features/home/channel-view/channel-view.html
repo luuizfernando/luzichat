@@ -1,0 +1,66 @@
+<mat-toolbar class="bar">
+  <h1 class="bar__title"><span class="hash" aria-hidden="true">#</span>{{ channel().name }}</h1>
+  <p class="bar__topic">{{ channel().topic }}</p>
+  <span class="bar__actions">
+    <button matIconButton type="button" aria-label="Notificações">
+      <mat-icon>notifications_none</mat-icon>
+    </button>
+    <button matIconButton type="button" aria-label="Membros">
+      <mat-icon>group</mat-icon>
+    </button>
+    <label class="search">
+      <span class="visually-hidden">Buscar</span>
+      <input type="search" placeholder="Buscar" />
+      <mat-icon aria-hidden="true">search</mat-icon>
+    </label>
+  </span>
+</mat-toolbar>
+
+<div class="messages" role="log" [attr.aria-label]="'Mensagens de #' + channel().name">
+  @for (day of days(); track day.key) {
+    <div class="day" role="separator" [attr.aria-label]="day.label">
+      <span aria-hidden="true">{{ day.label }}</span>
+    </div>
+    @for (message of day.messages; track message.id) {
+      @let author = members().get(message.authorId);
+      @if (message.kind === 'system') {
+        <div class="notice">
+          <mat-icon aria-hidden="true">screen_share</mat-icon>
+          <p class="notice__text">{{ message.text }}</p>
+          <button matButton="filled" type="button">Assistir</button>
+        </div>
+      } @else {
+        <article class="message">
+          <app-avatar [initials]="author?.initials ?? '?'" [color]="author?.color ?? 'gray'" />
+          <div>
+            <p class="message__head">
+              <span class="message__author">{{ author?.name ?? 'Desconhecido' }}</span>
+              <time class="message__time" [attr.datetime]="message.sentAt">
+                {{ message.sentAt | date: 'HH:mm' }}
+              </time>
+            </p>
+            <p class="message__text">{{ message.text }}</p>
+          </div>
+        </article>
+      }
+    }
+  }
+</div>
+
+<form class="composer" (submit)="preventSubmit($event)">
+  <button matIconButton type="button" aria-label="Anexar">
+    <mat-icon>add</mat-icon>
+  </button>
+  <input
+    class="composer__input"
+    type="text"
+    [placeholder]="'Mensagem para #' + channel().name"
+    [attr.aria-label]="'Mensagem para #' + channel().name"
+  />
+  <button matIconButton type="button" aria-label="Emojis">
+    <mat-icon>sentiment_satisfied</mat-icon>
+  </button>
+  <button matIconButton type="submit" aria-label="Enviar">
+    <mat-icon>send</mat-icon>
+  </button>
+</form>

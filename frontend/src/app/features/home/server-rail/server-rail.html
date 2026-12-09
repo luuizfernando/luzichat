@@ -1,0 +1,39 @@
+<nav class="rail" aria-label="Grupos">
+  <span class="home" matTooltip="Luzichat" matTooltipPosition="right">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path
+        d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm-4 8.2h1.6v1.6H8Zm3.2-2h1.6v5.6h-1.6Zm3.2 1h1.6v3.6h-1.6Z"
+      />
+    </svg>
+    <span class="visually-hidden">Luzichat</span>
+  </span>
+  <span class="divider" aria-hidden="true"></span>
+  <ul>
+    @for (server of servers(); track server.id) {
+      <li>
+        <button
+          type="button"
+          class="server"
+          [class.server--active]="server.id === activeId()"
+          [attr.aria-current]="server.id === activeId() ? 'true' : null"
+          [attr.aria-label]="server.name"
+          [matTooltip]="server.name"
+          matTooltipPosition="right"
+        >
+          {{ server.initials }}
+        </button>
+      </li>
+    }
+    <li>
+      <button
+        type="button"
+        class="server server--add"
+        aria-label="Criar grupo"
+        matTooltip="Criar grupo"
+        matTooltipPosition="right"
+      >
+        <span aria-hidden="true">+</span>
+      </button>
+    </li>
+  </ul>
+</nav>

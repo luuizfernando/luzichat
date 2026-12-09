@@ -1,0 +1,17 @@
+{
+  "properties": [
+    {
+      "name": "luzichat.authorized-emails",
+      "type": "java.lang.String",
+      "description": "E-mails autorizados a usar o Luzichat, separados por vírgula (LUZICHAT_AUTHORIZED_EMAILS). Obrigatório; nunca versionar valores reais.",
+      "sourceType": "com.luuizfernando.backend.migration.AuthorizedUsersMigration"
+    },
+    {
+      "name": "luzichat.cookie-secure",
+      "type": "java.lang.Boolean",
+      "description": "Marca o cookie de sessão LUZICHAT_SESSION como Secure (true quando servido via HTTPS).",
+      "sourceType": "com.luuizfernando.backend.security.SessionConfig",
+      "defaultValue": false
+    }
+  ]
+}

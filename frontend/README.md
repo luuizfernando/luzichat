@@ -1,59 +1,79 @@
-# Frontend
+# Luzichat — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.
+Angular 21 (standalone, signals, zoneless, OnPush) com Angular Material como design system,
+em tema escuro com a cor primária verde `#5BE3A0`.
 
-## Development server
+## Telas e rotas
 
-To start a local development server, run:
+| Rota | Tela | Acesso |
+|------|------|--------|
+| `/login` | Login: e-mail, senha com mostrar/ocultar, "Esqueceu a senha?", "Primeiro acesso" | só sem sessão |
+| `/primeiro-acesso` | Informa o e-mail autorizado; um modal mostra a senha temporária com "Copiar senha" | só sem sessão |
+| `/alterar-senha` | Senha temporária, nova senha e confirmação | só sem sessão (vindo do primeiro acesso) |
+| `/` | Tela inicial: grupos, canais e salas de voz, conversa, membros | só com sessão |
+| `**` | Redireciona para `/` | — |
 
-```bash
-ng serve
+Contrato completo: [routes.md](../specs/001-login-home-screen/contracts/routes.md).
+
+## Organização
+
+```text
+src/app/core/auth/      AuthApi, SessionStore, guards, interceptor de 401, modelos
+src/app/features/       login, first-access, change-password, home (com data/ e WorkspaceStore)
+src/app/shared/         logo, auth-card, avatar
+src/styles.scss         tema Material (M3, escuro) e variáveis --lz-*
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- A sessão é carregada antes da primeira navegação (`provideAppInitializer`). O `SessionStore`
+  guarda só o usuário. A sessão real vive no cookie HttpOnly do backend, e `load()` nunca
+  rejeita: sem sessão, o usuário fica `null`.
+- `authGuard` manda quem não tem sessão para `/login`. `guestGuard` manda quem tem sessão para
+  `/` (vale para login, primeiro acesso e alteração de senha).
+- Um 401 de qualquer API protegida limpa a sessão local e volta ao login. A exceção são
+  `/api/auth/session` e `/api/auth/login`, onde o 401 faz parte do fluxo normal.
+- O e-mail passa de uma tela para a outra pelo `state` da navegação
+  (`router.navigate(..., { state: { email } })`). Depois de recarregar a página, ele é lido do
+  `history.state`.
+- O modal da senha temporária não fecha por Esc nem por clique fora: só pelo botão
+  "Já copiei, continuar".
+- "Sair" leva ao login mesmo que o `POST /logout` falhe (por exemplo, se a sessão já tinha
+  acabado).
+- O CSRF usa o cookie `XSRF-TOKEN` e o header `X-XSRF-TOKEN` (`withXsrfConfiguration`).
+- O conteúdo da tela inicial é ilustrativo (`features/home/data/mock-workspace.ts`), e os
+  modelos já estão prontos para receber dados reais. O `WorkspaceStore` é fornecido pelo
+  `HomePage`, com uma instância por visita. Assim o conteúdo ilustrativo fica no chunk lazy da
+  rota, e não no bundle inicial.
+- Na tela inicial, só a troca de canal funciona: ela não altera a URL. Os demais controles
+  (voz, câmera, tela, envio de mensagem, busca) são inertes até as próximas features.
+- O `app-avatar` é decorativo por padrão. Com `label`, vira uma imagem acessível
+  (`role="img"`), e o status entra no nome acessível, por exemplo "Luiz (online)".
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Desenvolvimento
 
 ```bash
-ng test
+npm install
+npm start        # ng serve em http://localhost:4200, com /api → http://localhost:8080 (proxy.conf.json)
 ```
 
-## Running end-to-end tests
+O backend precisa estar rodando na porta 8080 (veja [../backend/README.md](../backend/README.md)).
 
-For end-to-end (e2e) testing, run:
+## Testes e build
 
 ```bash
-ng e2e
+npm test -- --watch=false   # Vitest
+npm run build               # saída em dist/frontend/browser (budget: 4 kB de estilo por componente)
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Produção
 
-## Additional Resources
+`Dockerfile` (multi-stage `node:24-alpine` → `nginx:alpine`) e `nginx.conf`:
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- fallback da SPA para `index.html`;
+- `/api/` repassado para `http://backend:8080`. Ele repassa o `X-Forwarded-Proto` recebido do
+  proxy do host, ou usa o próprio protocolo quando não há proxy, para o backend saber se a
+  requisição original era HTTPS;
+- header `X-Robots-Tag: noindex, nofollow` em todas as respostas, junto com `robots.txt`. Os
+  headers se repetem em cada `location`, porque o Nginx não herda `add_header` quando a
+  `location` define os seus;
+- arquivos estáticos (com hash no nome) em cache por 1 ano, e `index.html` sem cache;
+- `/actuator` bloqueado.

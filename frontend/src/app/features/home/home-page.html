@@ -1,0 +1,19 @@
+<app-server-rail class="rail" [servers]="store.servers" [activeId]="store.workspace().id" />
+<app-channel-sidebar
+  class="sidebar"
+  role="complementary"
+  aria-label="Canais do grupo"
+  [workspace]="store.workspace()"
+  [members]="store.membersById()"
+  [selectedChannelId]="store.selectedChannelId()"
+  (channelSelected)="store.selectChannel($event)"
+/>
+<main class="main">
+  <app-channel-view [channel]="store.selectedChannel()" [members]="store.membersById()" />
+</main>
+<app-member-list
+  class="members"
+  role="complementary"
+  aria-label="Membros"
+  [members]="store.workspace().members"
+/>
